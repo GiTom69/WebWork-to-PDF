@@ -27,7 +27,7 @@ Supports bilingual (Hebrew/English) courses, dynamic MathJax rendering, and mult
 
 ### 1. Desktop (Windows, macOS, Linux — Chrome, Firefox, Safari, Edge)
 
-1. Open [`snippet.txt`](./snippet.txt) and copy the single-line `javascript:(()=>{...` code.
+1. Open [`snippet.txt`](./snippet.txt) and copy the single-line `javascript:` code.
 2. Right-click your browser's **Bookmarks Bar** and select **Add Page...** or **Add Bookmark...**.
 3. Set the **Name** to `WeBWorK to PDF`.
 4. Paste the copied code into the **URL / Address** field and save.
@@ -35,21 +35,36 @@ Supports bilingual (Hebrew/English) courses, dynamic MathJax rendering, and mult
 
 ---
 
-### 2. Tablets (iPad & Samsung Galaxy Tab)
+### 2. Tablets (iPad & Android / Samsung Galaxy Tab)
 
 > **Browser Compatibility Note**: Use **Chrome** or **Safari** on iPad, or **Chrome** on Android tablets. *Firefox on iPadOS is not supported because Mozilla disables bookmarklet execution on iOS/iPadOS.*
 
-#### Option A: Chrome on iPad or Samsung Tab
-1. Open [`snippet.txt`](./snippet.txt) on your tablet and tap the **Copy raw file** button.
-2. In Chrome, bookmark any webpage, tap **Edit**, and set the **Name** to `WeBWorK to PDF`.
-3. Clear the **URL** field, paste the copied code, and **verify that `javascript:` is still at the very beginning of the URL** (Android keyboards/Chrome sometimes strip the `javascript:` prefix on paste—if missing, type `javascript:` at the start).
-4. Open your WeBWorK homework set on `webwork.technion.ac.il`.
-5. **To launch**:
-   - **iPad + Chrome**: Open **Bookmarks** (or type `WeBWorK to PDF` in the Address Bar) and tap the bookmark.
-   - **Samsung Tab + Chrome**: Tap the **Address Bar**, type `WeBWorK to PDF`, and tap the matching suggestion with the **Star icon** (do not press Enter/Search on the keyboard).
-6. Tap **Print / Save PDF** to save as PDF or share directly into **GoodNotes**, **Notability**, or **Samsung Notes**.
+#### Option A: Chrome on Android Tablets (Samsung Galaxy Tab, Lenovo, etc.)
 
-#### Option B: Safari on iPad
+> **Why tapping from Bookmarks does not work on Android Chrome**: Opening **⋮ → Bookmarks** (or tapping from Chrome's tablet Bookmarks Bar) leaves the WeBWorK page context (`chrome-native://bookmarks/`), so the bookmarklet cannot see or access the WeBWorK tab. You **must** trigger it from the **Address Bar** while staying on the WeBWorK tab.
+
+**Create the Chrome bookmark on your tablet:**
+1. Open [`snippet.txt`](./snippet.txt) on your tablet and tap **Copy raw file** *(or create the bookmark on Desktop Chrome and let Chrome Sync push it to your tablet)*.
+2. On any webpage in Chrome, tap the **Star icon (☆)** in the address bar *(or **⋮ → ☆**)* to save a temporary bookmark.
+3. Tap **Edit** on the bottom confirmation banner *(if it disappears, open **⋮ → Bookmarks**, find the bookmark, tap **⋮** next to it, and tap **Edit**)*.
+4. Set **Name** to a short, unique keyword like **`wwpdf`** *(avoid naming it `WeBWorK...`, or `webwork.technion.ac.il` history suggestions will bury it in the Address Bar)*.
+5. Clear the **URL** field, **long-press inside the empty field and tap Paste** *(avoid pasting from the Samsung Keyboard / Gboard clipboard history tray, which can truncate long snippets)*, and **verify that `javascript:` is at the very start of the URL** *(if stripped, type `javascript:` at the beginning)*.
+6. Tap the **Back arrow (←)** to save the bookmark.
+
+**Run it on WeBWorK:**
+1. Open your homework set on `webwork.technion.ac.il`.
+2. While staying on the WeBWorK tab, tap the **Address Bar**, type **`wwpdf`**, and tap the suggestion with the **Star icon** *(do not press Enter/Search on the keyboard, and do not open the Bookmarks menu)*.
+3. Tap **Print / Save PDF** to save as PDF or share directly into **Samsung Notes** or your note app.
+
+#### Option B: Chrome on iPad
+1. Open [`snippet.txt`](./snippet.txt) on your iPad and tap **Copy raw file**.
+2. On any webpage in Chrome, tap the **Star icon (☆)** in the address bar *(or **⋯ → Add to Bookmarks**)*, then tap **Edit** on the bottom banner *(or open **Bookmarks**, tap **Edit**, and select the bookmark)*.
+3. Set **Name** to **`wwpdf`** *(or `WeBWorK to PDF`)*, clear the **URL** field, paste the copied code, verify `javascript:` is at the start, and tap **Done**.
+4. Open your WeBWorK homework set on `webwork.technion.ac.il`.
+5. **To launch**: Open **Bookmarks** *(or type `wwpdf` in the Address Bar)* and tap the bookmark.
+6. Tap **Print / Save PDF** to save as PDF or share directly into **GoodNotes** or **Notability**.
+
+#### Option C: Safari on iPad
 1. Enable Safari's Favorites Bar (**Settings → Safari → Show Favorites Bar**).
 2. Open [`snippet.txt`](./snippet.txt) and tap the **Copy raw file** button.
 3. In Safari, add a bookmark for any webpage into your **Favorites**, then open the **Bookmarks sidebar → Edit**, select that bookmark, rename it to `WeBWorK to PDF`, replace its URL with the copied code, and tap **Done**.

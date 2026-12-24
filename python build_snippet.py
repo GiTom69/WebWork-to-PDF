@@ -6,7 +6,7 @@ while enforcing Safari/Chrome/Firefox bookmarklet safety constraints.
 import re
 from pathlib import Path
 
- INPUT_FILE = Path("technion_webwork_pdf_bookmarklet.js")
+INPUT_FILE = Path("technion_webwork_pdf_bookmarklet.js")
 OUTPUT_FILE = Path("snippet.txt")
 
 
@@ -38,14 +38,12 @@ def check_syntax_balance(code: str) -> str:
 def collapse_string_array(match: re.Match) -> str:
     array_body, sep = match.group(1), match.group(2)
     items = re.findall(r"'([^']*)'", array_body)
-    # Only collapse arrays consisting purely of string literals
-    if re.sub(r"'[^']*'|,|\s+", "", array_body) == "":
-        joined = sep.join(items)
-        if "@page" in joined:
-            joined = re.sub(r"\s*([{};:,])\s*", r"\1", joined)
-            joined = joined.replace(" !important", "!important")
-        return "'" + joined + "'"
-    return match.group(0)
+    joined = sep.join(items)
+    if "@page" in joined:
+        joined = re.sub(r"\s*([{};:,])\s*", r"\1", joined)
+        joined = joined.replace(" !important", "!important")
+        joined = joined.replace(";}", "}")
+    return "'" + joined + "'"
 
 
 def minify_bookmarklet(source_code: str) -> str:
@@ -54,7 +52,11 @@ def minify_bookmarklet(source_code: str) -> str:
     code = re.sub(r"/\*[\s\S]*?\*/", "", code)
 
     # 2. Collapse pure string literal arrays (e.g., style.textContent, junkSelectors)
-    code = re.sub(r"\[([\s\S]*?)\]\.join\('([ ,]?)'\)", collapse_string_array, code)
+    code = re.sub(
+        r"\[(\s*'[^']*'(?:\s*,\s*'[^']*')*\s*)\]\.join\('([ ,]?)'\)",
+        collapse_string_array,
+        code,
+    )
 
     # 3. Shorten internal CSS class names & IDs (ww-pdf-* -> wp-*)
     id_class_map = {
@@ -76,6 +78,8 @@ def minify_bookmarklet(source_code: str) -> str:
         "ww-pdf-status": "wp-st",
         "ww-pdf-list": "wp-ls",
         "ww-ans-box": "wp-ab",
+        "ww-ans-choice": "wp-ac",
+        "ww-ans-blank-prompt": "wp-ap",
         "ww-ans-text": "wp-at",
         "ww-hide-saved": "wp-hs",
         "ww-show-scratch": "wp-ss",
@@ -91,10 +95,12 @@ def minify_bookmarklet(source_code: str) -> str:
     for old, new in sorted(id_class_map.items(), key=lambda x: -len(x[0])):
         code = code.replace(old, new)
 
-    # 4. Shorten local variable & function identifiers
+    # 4. Shorten local variable & function identifiers (outside string & regex literals only)
     ident_map = {
         "existingRoot": "eR",
         "existingStyle": "eS",
+        "BALLOT_EMPTY": "BE",
+        "BALLOT_CHECKED": "BC",
         "BALLOT_BOX": "BX",
         "findProblemLinks": "fL",
         "setPrefixParts": "sP",
@@ -104,6 +110,7 @@ def minify_bookmarklet(source_code: str) -> str:
         "pathParts": "pP",
         "lastPart": "lP",
         "cleanKey": "cK",
+        "wwFrame": "wF",
         "origChildren": "oC",
         "setTitle": "sT",
         "blankChk": "bC",
@@ -112,6 +119,16 @@ def minify_bookmarklet(source_code: str) -> str:
         "cleanProblemDOM": "cD",
         "junkSelectors": "jS",
         "isDisplay": "iD",
+        "resolveAnswerVal": "rV",
+        "mqHidden": "mH",
+        "rootBlock": "rB",
+        "selectedText": "sTx",
+        "allOpts": "aO",
+        "blankPrompt": "bP",
+        "savedText": "svT",
+        "isChecked": "iC",
+        "blankSym": "bS2",
+        "savedSym": "sS2",
         "isMathJaxReady": "mR",
         "restoreScriptTags": "rS",
         "runTypeset": "rT",
@@ -124,11 +141,22 @@ def minify_bookmarklet(source_code: str) -> str:
         "engineScript": "eSc",
         "loadEngine": "lE",
         "firstParsedDoc": "fD",
+        "fetchUrl": "fU",
         "statusEl": "stE",
         "listEl": "lEl",
+        "attempts": "at",
+        "anchors": "an",
+        "results": "rs",
+        "container": "cn",
     }
-    for old, new in sorted(ident_map.items(), key=lambda x: -len(x[0])):
-        code = re.sub(r"\b" + re.escape(old) + r"\b", new, code)
+    lit_pattern = re.compile(
+        r"('[^']*'|\"[^\"]*\"|/\^\[0-9\]\+\$/|/MathJax\|MJX/i|/mathjax-config/i|/MathJax\[\.\]js\|tex-chtml\|tex-mml\|tex-svg/i|/\^WeBWorK \*:\? \*/i)"
+    )
+    ident_re = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(ident_map, key=len, reverse=True)) + r")\b")
+    code = "".join(
+        part if i % 2 == 1 else ident_re.sub(lambda m: ident_map[m.group(1)], part)
+        for i, part in enumerate(lit_pattern.split(code))
+    )
 
     # 5. Convert anonymous functions to ES6 arrow functions
     code = re.sub(r"function\s*\(\s*\)\s*\{", "()=>{", code)
@@ -141,7 +169,7 @@ def minify_bookmarklet(source_code: str) -> str:
 
     # 6. Strip unnecessary whitespace while preserving strings and regex literals
     token_pattern = re.compile(
-        r"('[^']*'|\"[^\"]*\"|/\^\[0-9\]\+\$/|/MathJax\|MJX/i|/mathjax-config/i|/MathJax\[\.\]js\|tex-chtml\|tex-mml\|tex-svg/i|/\^WeBWorK \*:?\ \*/i|\s+)"
+        r"('[^']*'|\"[^\"]*\"|/\^\[0-9\]\+\$/|/MathJax\|MJX/i|/mathjax-config/i|/MathJax\[\.\]js\|tex-chtml\|tex-mml\|tex-svg/i|/\^WeBWorK \*:\? \*/i|\s+)"
     )
 
     parts = token_pattern.split(code)
@@ -172,10 +200,10 @@ def minify_bookmarklet(source_code: str) -> str:
         minified,
     )
 
-    uri = "javascript:" + minified
+    uri = "javascript:void(" + minified.rstrip(";") + ")"
 
     # 7. Validate constraints
-    for forbidden in ("#", "%", "\\"):
+    for forbidden in ("#", "%", "\\", "\n", "\r"):
         assert forbidden not in uri, f"Forbidden character {forbidden!r} found!"
     assert all(ord(c) < 128 for c in uri), "Non-ASCII character found!"
     balance = check_syntax_balance(minified)
@@ -187,5 +215,5 @@ def minify_bookmarklet(source_code: str) -> str:
 if __name__ == "__main__":
     raw_js = INPUT_FILE.read_text(encoding="utf-8")
     snippet = minify_bookmarklet(raw_js)
-    OUTPUT_FILE.write_text(snippet, encoding="utf-8")
+    OUTPUT_FILE.write_text(snippet, encoding="utf-8", newline="")
     print(f"Successfully generated {OUTPUT_FILE} ({len(snippet)} chars).")
