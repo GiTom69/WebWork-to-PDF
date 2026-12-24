@@ -89,7 +89,7 @@
         window.location.href = wwFrame.src;
         return;
       }
-      alert('WeBWorK PDF Exporter: Please open a Homework Set page or Problem page on webwork.technion.ac.il first.');
+      alert('WeBWorK PDF Exporter: Open a WeBWorK Homework Set or Problem page first. On Android Chrome, stay on the WeBWorK tab and run this bookmarklet from the Address Bar (do not open it from the Bookmarks menu).');
       return;
     }
   }
