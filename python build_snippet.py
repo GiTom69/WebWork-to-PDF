@@ -78,9 +78,18 @@ def minify_bookmarklet(source_code: str) -> str:
         "ww-pdf-status": "wp-st",
         "ww-pdf-list": "wp-ls",
         "ww-ans-box": "wp-ab",
+        "ww-ans-sm": "wp-sm",
+        "ww-ans-wide": "wp-aw",
+        "ww-ans-multiline": "wp-am",
+        "ww-ans-select": "wp-as",
+        "ww-ans-list": "wp-al",
+        "ww-ans-grid": "wp-ag",
+        "ww-ans-opt": "wp-ao",
         "ww-ans-choice": "wp-ac",
         "ww-ans-blank-prompt": "wp-ap",
         "ww-ans-text": "wp-at",
+        "ww-card-tall": "wp-tl",
+        "--ww-sp-h": "--wp-h",
         "ww-hide-saved": "wp-hs",
         "ww-show-scratch": "wp-ss",
         "ww-scratchpad": "wp-sp",
@@ -101,6 +110,8 @@ def minify_bookmarklet(source_code: str) -> str:
         "existingStyle": "eS",
         "BALLOT_EMPTY": "BE",
         "BALLOT_CHECKED": "BC",
+        "HEB_CHOOSE": "HC",
+        "HEB_PICK": "HP",
         "BALLOT_BOX": "BX",
         "findProblemLinks": "fL",
         "setPrefixParts": "sP",
@@ -116,14 +127,31 @@ def minify_bookmarklet(source_code: str) -> str:
         "blankChk": "bC",
         "scratchChk": "sC",
         "onePageChk": "oP",
+        "updateTallCards": "uT",
+        "onePage": "oPg",
+        "hasScratch": "hS",
+        "minScratchMm": "mSM",
+        "pageMm": "pM",
+        "contentPx": "cPx",
+        "contentMm": "cM",
+        "isTall": "iT",
+        "usedLastMm": "uL",
+        "availMm": "aM",
+        "scratchH": "sH",
+        "contentH": "cH",
         "cleanProblemDOM": "cD",
         "junkSelectors": "jS",
         "isDisplay": "iD",
         "resolveAnswerVal": "rV",
         "mqHidden": "mH",
         "rootBlock": "rB",
+        "isArea": "iA",
         "selectedText": "sTx",
         "allOpts": "aO",
+        "maxOptLen": "mL",
+        "isLongSelect": "iLS",
+        "blankItem": "bI",
+        "savedItem": "sI",
         "blankPrompt": "bP",
         "savedText": "svT",
         "isChecked": "iC",
@@ -150,7 +178,7 @@ def minify_bookmarklet(source_code: str) -> str:
         "container": "cn",
     }
     lit_pattern = re.compile(
-        r"('[^']*'|\"[^\"]*\"|/\^\[0-9\]\+\$/|/MathJax\|MJX/i|/mathjax-config/i|/MathJax\[\.\]js\|tex-chtml\|tex-mml\|tex-svg/i|/\^WeBWorK \*:\? \*/i)"
+        r"('[^']*'|\"[^\"]*\"|/\^\[0-9\]\+\$/|/\^\[\?\]\+\$/|/MathJax\|MJX/i|/mathjax-config/i|/MathJax\[\.\]js\|tex-chtml\|tex-mml\|tex-svg/i|/\^WeBWorK \*:\? \*/i|/PCT/g|/\^\(--\+\|choose\|select\)\$/i)"
     )
     ident_re = re.compile(r"\b(" + "|".join(re.escape(k) for k in sorted(ident_map, key=len, reverse=True)) + r")\b")
     code = "".join(
@@ -169,7 +197,7 @@ def minify_bookmarklet(source_code: str) -> str:
 
     # 6. Strip unnecessary whitespace while preserving strings and regex literals
     token_pattern = re.compile(
-        r"('[^']*'|\"[^\"]*\"|/\^\[0-9\]\+\$/|/MathJax\|MJX/i|/mathjax-config/i|/MathJax\[\.\]js\|tex-chtml\|tex-mml\|tex-svg/i|/\^WeBWorK \*:\? \*/i|\s+)"
+        r"('[^']*'|\"[^\"]*\"|/\^\[0-9\]\+\$/|/\^\[\?\]\+\$/|/MathJax\|MJX/i|/mathjax-config/i|/MathJax\[\.\]js\|tex-chtml\|tex-mml\|tex-svg/i|/\^WeBWorK \*:\? \*/i|/PCT/g|/\^\(--\+\|choose\|select\)\$/i|\s+)"
     )
 
     parts = token_pattern.split(code)

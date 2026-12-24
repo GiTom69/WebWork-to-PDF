@@ -30,8 +30,11 @@
   }
 
   var BS = String.fromCharCode(92);
+  var PC = String.fromCharCode(37);
   var BALLOT_EMPTY = String.fromCharCode(9744) + ' ';
   var BALLOT_CHECKED = String.fromCharCode(9745) + ' ';
+  var HEB_CHOOSE = String.fromCharCode(1504, 1488, 32, 1500, 1489, 1495, 1493, 1512);
+  var HEB_PICK = String.fromCharCode(1489, 1495, 1512);
 
   /* 1. Discover problem URLs belonging to the current Homework Set */
   function findProblemLinks() {
@@ -115,19 +118,35 @@
     '.ww-pdf-card { background: white; border: 1px solid rgb(203, 213, 225); border-radius: 8px; padding: 18px 22px; margin-bottom: 18px; -webkit-column-break-inside: avoid; break-inside: avoid; page-break-inside: avoid; display: block; }',
     '.ww-pdf-card-head { font-weight: 700; font-size: 14px; color: rgb(30, 41, 59); border-bottom: 1px solid rgb(226, 232, 240); padding-bottom: 6px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: baseline; direction: ltr; }',
     '.ww-pdf-card-set { font-weight: 400; font-size: 12px; color: rgb(100, 116, 139); }',
-    '.ww-pdf-body { font-size: 14px; line-height: 1.6; overflow-x: visible; }',
-    '.ww-pdf-body img { max-width: 520px; height: auto; display: block; margin: 10px 0; }',
-    '.ww-ans-box { display: inline-block; min-width: 120px; min-height: 24px; padding: 2px 8px; margin: 2px 4px; border: 1.5px solid rgb(71, 85, 105); border-radius: 4px; background: rgb(248, 250, 252); vertical-align: middle; font-family: ui-monospace, monospace; font-size: 13px; direction: ltr; text-align: left; }',
+    '.ww-pdf-body { font-size: 14px; line-height: 1.55; overflow-x: visible; overflow-wrap: break-word; }',
+    '.ww-pdf-body p { margin: 6px 0; }',
+    '.ww-pdf-body mjx-container[display="true"], .ww-pdf-body .MathJax_Display { margin: 6px 0 !important; }',
+    '.ww-pdf-body img { max-width: min(520px, 100PCT); height: auto; display: block; margin: 10px 0; break-inside: avoid; page-break-inside: avoid; }',
+    '.ww-pdf-body table { max-width: 100PCT; border-collapse: collapse; }',
+    '.ww-pdf-body tr, .ww-pdf-body .MathJax_Display, .ww-pdf-body mjx-container, .ww-scratchpad { break-inside: avoid; page-break-inside: avoid; }',
+    '.ww-ans-box { display: inline-block; box-sizing: border-box; min-width: 88px; max-width: 100PCT; min-height: 24px; padding: 2px 8px; margin: 2px 3px; border: 1.5px solid rgb(71, 85, 105); border-radius: 4px; background: rgb(248, 250, 252); vertical-align: middle; font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.45; text-align: start; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }',
+    '.ww-ans-sm { min-width: 52px; min-height: 20px; padding: 1px 6px; margin: 1px 2px; }',
+    '.ww-ans-wide { min-width: min(260px, 100PCT); }',
+    '.ww-ans-multiline { display: block; width: 100PCT; min-height: 88px; padding: 8px 10px; margin: 6px 0; font-family: inherit; white-space: pre-wrap; }',
+    '.ww-ans-select { font-family: inherit; }',
+    '.ww-ans-list { display: block; box-sizing: border-box; max-width: 100PCT; margin: 6px 0; padding: 6px 10px; border: 1px solid rgb(203, 213, 225); border-radius: 6px; background: rgb(248, 250, 252); font-family: inherit; font-size: 13px; line-height: 1.45; text-align: start; overflow-wrap: anywhere; break-inside: avoid; page-break-inside: avoid; }',
+    '.ww-ans-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }',
+    '.ww-ans-opt { display: block; padding: 1px 0; }',
+    '.ww-pdf-body .d-inline { display: inline !important; }',
+    '.ww-pdf-body mjx-container:not([display="true"]) mjx-break[newline] { display: none !important; }',
     '.ww-ans-choice { display: inline-block; vertical-align: middle; line-height: 1; }',
     '.ww-ans-blank-prompt { display: none !important; }',
     '.ww-ans-text { display: inline !important; }',
     '.ww-hide-saved .ww-ans-text { display: none !important; }',
     '.ww-hide-saved .ww-ans-blank-prompt { display: inline !important; }',
-    '.ww-scratchpad { display: none; margin-top: 14px; height: 110px; border: 1px dashed rgb(148, 163, 184); border-radius: 6px; padding: 6px 10px; font-size: 11px; color: rgb(148, 163, 184); direction: ltr; }',
+    '.ww-scratchpad { display: none; box-sizing: border-box; margin-top: 12px; height: 110px; border: 1px dashed rgb(148, 163, 184); border-radius: 6px; padding: 6px 10px; font-size: 11px; color: rgb(148, 163, 184); direction: ltr; }',
     '.ww-show-scratch .ww-scratchpad { display: block; }',
+    '.ww-card-tall { -webkit-column-break-inside: auto !important; break-inside: auto !important; page-break-inside: auto !important; }',
     '.ww-one-per-page .ww-pdf-card { display: flex; flex-direction: column; box-sizing: border-box; width: auto; height: auto; min-height: 0; aspect-ratio: 100 / 140; }',
+    '.ww-one-per-page .ww-pdf-card.ww-card-tall { display: block !important; aspect-ratio: auto !important; }',
     '.ww-one-per-page .ww-pdf-card-head, .ww-one-per-page .ww-pdf-body { flex: 0 0 auto; }',
-    '.ww-one-per-page .ww-scratchpad { display: block; flex: 1 1 auto; height: auto; min-height: 160px; }',
+    '.ww-one-per-page .ww-scratchpad { display: block; flex: 1 1 auto; height: auto; min-height: 64px; }',
+    '.ww-one-per-page .ww-pdf-card.ww-card-tall .ww-scratchpad { height: var(--ww-sp-h, 180px); min-height: 0; }',
     '.MathJax, .MathJax_Display, .MathJax_CHTML, .MathJax_SVG, mjx-container, .ww-tex-wrap { direction: ltr !important; unicode-bidi: isolate; }',
     '@media print {',
     '  html, body { background: white !important; display: block !important; height: auto !important; overflow: visible !important; position: static !important; margin: 0 !important; padding: 0 !important; }',
@@ -135,12 +154,15 @@
     '  .ww-pdf-root { background: white !important; padding: 0 !important; min-height: 0 !important; display: block !important; }',
     '  .ww-pdf-sheet { max-width: none !important; margin: 0 !important; padding: 0 !important; display: block !important; }',
     '  .ww-pdf-card { border: 1px solid rgb(180, 190, 200) !important; box-shadow: none !important; margin-bottom: 14px !important; -webkit-column-break-inside: avoid !important; break-inside: avoid !important; page-break-inside: avoid !important; }',
+    '  .ww-pdf-card.ww-card-tall { -webkit-column-break-inside: auto !important; break-inside: auto !important; page-break-inside: auto !important; }',
     '  .ww-one-per-page .ww-pdf-header { display: none !important; }',
     '  .ww-one-per-page .ww-pdf-card { display: flex !important; flex-direction: column !important; box-sizing: border-box !important; width: auto !important; height: auto !important; min-height: 0 !important; aspect-ratio: 100 / 140 !important; margin: 0 !important; page-break-after: always !important; break-after: page !important; }',
+    '  .ww-one-per-page .ww-pdf-card.ww-card-tall { display: block !important; aspect-ratio: auto !important; }',
     '  .ww-one-per-page .ww-pdf-card:last-child { page-break-after: auto !important; break-after: auto !important; }',
-    '  .ww-one-per-page .ww-scratchpad { display: block !important; flex: 1 1 auto !important; height: auto !important; min-height: 160px !important; }',
+    '  .ww-one-per-page .ww-scratchpad { display: block !important; flex: 1 1 auto !important; height: auto !important; min-height: 64px !important; }',
+    '  .ww-one-per-page .ww-pdf-card.ww-card-tall .ww-scratchpad { height: var(--ww-sp-h, 180px) !important; min-height: 0 !important; }',
     '}'
-  ].join(' ');
+  ].join(' ').replace(/PCT/g, PC);
   document.head.appendChild(style);
 
   /* 3. Hide original children without hiding MathJax SVG glyph caches (SVGAnimatedString-safe) */
@@ -160,7 +182,7 @@
     '<div class="ww-pdf-toolbar">',
     '  <div class="ww-pdf-toolbar-title" id="ww-pdf-status">Fetching ' + links.length + ' problems...</div>',
     '  <div class="ww-pdf-controls">',
-    '    <label><input type="checkbox" id="ww-chk-blank" checked> Fill answer boxes</label>',
+    '    <label><input type="checkbox" id="ww-chk-blank"> Show saved answers</label>',
     '    <label><input type="checkbox" id="ww-chk-scratch"> Add scratchpad space</label>',
     '    <label><input type="checkbox" id="ww-chk-onepage"> 1 problem per page</label>',
     '    <button class="ww-pdf-btn ww-pdf-btn-primary" id="ww-btn-print">Print / Save PDF</button>',
@@ -181,8 +203,33 @@
   var scratchChk = document.getElementById('ww-chk-scratch');
   var onePageChk = document.getElementById('ww-chk-onepage');
 
+  function updateTallCards() {
+    if (!document.body.contains(root)) return;
+    var onePage = root.classList.contains('ww-one-per-page');
+    var hasScratch = onePage || root.classList.contains('ww-show-scratch');
+    var minScratchMm = onePage ? 26 : (hasScratch ? 34 : 0);
+    var pageMm = 270;
+    Array.from(root.querySelectorAll('.ww-pdf-card')).forEach(function (card) {
+      var w = card.offsetWidth || 740;
+      var head = card.querySelector('.ww-pdf-card-head');
+      var body = card.querySelector('.ww-pdf-body');
+      var contentPx = (head ? head.offsetHeight : 0) + (body ? body.offsetHeight : 0) + 42;
+      var contentMm = (contentPx / w) * 194;
+      var isTall = contentMm + minScratchMm > pageMm;
+      card.classList.toggle('ww-card-tall', isTall);
+      if (isTall && onePage) {
+        var usedLastMm = contentMm - Math.floor(contentMm / pageMm) * pageMm;
+        var availMm = Math.floor(pageMm - usedLastMm - 8);
+        card.style.setProperty('--ww-sp-h', (availMm >= 40 ? availMm : 256) + 'mm');
+      } else {
+        card.style.removeProperty('--ww-sp-h');
+      }
+    });
+  }
+
   blankChk.addEventListener('change', function (e) {
-    root.classList.toggle('ww-hide-saved', e.target.checked);
+    root.classList.toggle('ww-hide-saved', !e.target.checked);
+    updateTallCards();
   });
   scratchChk.addEventListener('change', function (e) {
     root.classList.toggle('ww-show-scratch', e.target.checked);
@@ -190,6 +237,7 @@
       onePageChk.checked = false;
       root.classList.remove('ww-one-per-page');
     }
+    updateTallCards();
   });
   onePageChk.addEventListener('change', function (e) {
     root.classList.toggle('ww-one-per-page', e.target.checked);
@@ -197,11 +245,15 @@
       scratchChk.checked = true;
       root.classList.add('ww-show-scratch');
     }
+    updateTallCards();
   });
+  window.addEventListener('beforeprint', updateTallCards);
   document.getElementById('ww-btn-print').addEventListener('click', function () {
+    updateTallCards();
     window.print();
   });
   document.getElementById('ww-btn-close').addEventListener('click', function () {
+    window.removeEventListener('beforeprint', updateTallCards);
     root.remove();
     style.remove();
     origChildren.forEach(function (el) {
@@ -268,7 +320,7 @@
 
     /* Helper: resolve saved answer from an input, its attributes, or paired MaThQuIlL hidden input */
     function resolveAnswerVal(el) {
-      var val = el.value || el.getAttribute('value') || '';
+      var val = el.value || el.getAttribute('value') || (el.tagName === 'TEXTAREA' ? el.textContent : '') || '';
       var name = el.getAttribute('name') || el.id || '';
       if (!val && name) {
         var mqHidden = clone.querySelector('input[name="MaThQuIlL_' + name + '"], input[id="MaThQuIlL_' + name + '"]');
@@ -289,6 +341,7 @@
       }
       var box = document.createElement('span');
       box.className = 'ww-ans-box';
+      box.setAttribute('dir', 'ltr');
       var inner = document.createElement('span');
       inner.className = 'ww-ans-text';
       inner.textContent = val;
@@ -298,8 +351,17 @@
 
     /* Process standard text/number inputs & textareas */
     clone.querySelectorAll('input[type="text"], input[type="number"], input:not([type]), textarea').forEach(function (inp) {
-      var box = document.createElement('span');
-      box.className = 'ww-ans-box';
+      var isArea = inp.tagName === 'TEXTAREA';
+      var box = document.createElement(isArea ? 'div' : 'span');
+      var sz = parseInt(inp.getAttribute('size'), 10) || 0;
+      box.className = isArea
+        ? 'ww-ans-box ww-ans-multiline'
+        : (sz > 0 && sz <= 8 ? 'ww-ans-box ww-ans-sm' : (sz >= 28 ? 'ww-ans-box ww-ans-wide' : 'ww-ans-box'));
+      box.setAttribute('dir', isArea ? 'auto' : 'ltr');
+      if (isArea) {
+        var rows = parseInt(inp.getAttribute('rows'), 10) || 0;
+        if (rows > 2) box.style.minHeight = Math.min(rows * 24, 240) + 'px';
+      }
       var val = resolveAnswerVal(inp);
       var inner = document.createElement('span');
       inner.className = 'ww-ans-text';
@@ -313,29 +375,54 @@
       el.remove();
     });
 
-    /* Process dropdown select boxes */
+    /* Process dropdown select boxes (inline pill for short lists, stacked/2-col ballot list for long/many options) */
     clone.querySelectorAll('select').forEach(function (sel) {
       var selectedText = '';
       var allOpts = [];
       Array.from(sel.querySelectorAll('option')).forEach(function (opt) {
         var txt = (opt.textContent || '').trim();
-        if (!txt || txt === '?') return;
+        if (!txt || /^[?]+$/.test(txt) || txt === HEB_CHOOSE || txt === HEB_PICK || /^(--+|choose|select)$/i.test(txt)) return;
         allOpts.push(txt);
         if (opt.selected || opt.hasAttribute('selected')) {
           selectedText = txt;
         }
       });
-      var box = document.createElement('span');
-      box.className = 'ww-ans-box';
-      var blankPrompt = document.createElement('span');
-      blankPrompt.className = 'ww-ans-blank-prompt';
-      blankPrompt.textContent = '[ ' + (allOpts.join(' / ') || 'Select') + ' ]';
-      box.appendChild(blankPrompt);
-      var savedText = document.createElement('span');
-      savedText.className = 'ww-ans-text';
-      savedText.textContent = selectedText || blankPrompt.textContent;
-      box.appendChild(savedText);
-      sel.replaceWith(box);
+      var joined = allOpts.join(' / ') || 'Select';
+      var maxOptLen = allOpts.reduce(function (m, t) { return Math.max(m, t.length); }, 0);
+      var isLongSelect = (allOpts.length > 4 && joined.length > 45) || maxOptLen > 22 || joined.length > 60;
+      if (isLongSelect) {
+        var list = document.createElement('div');
+        list.className = (allOpts.length >= 5 && maxOptLen <= 36) ? 'ww-ans-list ww-ans-grid' : 'ww-ans-list';
+        list.setAttribute('dir', 'auto');
+        allOpts.forEach(function (txt) {
+          var row = document.createElement('div');
+          row.className = 'ww-ans-opt';
+          row.setAttribute('dir', 'auto');
+          var blankItem = document.createElement('span');
+          blankItem.className = 'ww-ans-blank-prompt';
+          blankItem.textContent = BALLOT_EMPTY + txt;
+          var savedItem = document.createElement('span');
+          savedItem.className = 'ww-ans-text';
+          savedItem.textContent = (txt === selectedText ? BALLOT_CHECKED : BALLOT_EMPTY) + txt;
+          row.appendChild(blankItem);
+          row.appendChild(savedItem);
+          list.appendChild(row);
+        });
+        sel.replaceWith(list);
+      } else {
+        var box = document.createElement('span');
+        box.className = 'ww-ans-box ww-ans-select';
+        box.setAttribute('dir', 'auto');
+        var blankPrompt = document.createElement('span');
+        blankPrompt.className = 'ww-ans-blank-prompt';
+        blankPrompt.textContent = '[ ' + joined + ' ]';
+        box.appendChild(blankPrompt);
+        var savedText = document.createElement('span');
+        savedText.className = 'ww-ans-text';
+        savedText.textContent = selectedText || blankPrompt.textContent;
+        box.appendChild(savedText);
+        sel.replaceWith(box);
+      }
     });
 
     /* Process radio buttons and checkboxes */
@@ -532,6 +619,7 @@
 
     statusEl.textContent = 'Rendering LaTeX formulas...';
     ensureMathJaxAndTypeset(firstParsedDoc, listEl, function () {
+      updateTallCards();
       statusEl.textContent = 'Ready (' + items.length + ' problems loaded)';
     });
   });

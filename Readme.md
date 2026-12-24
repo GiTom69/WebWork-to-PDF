@@ -16,9 +16,9 @@ Supports bilingual (Hebrew/English) courses, dynamic MathJax rendering, and mult
 - **Run from Anywhere**: Launch the bookmarklet from either the **Homework Set Overview** page or any **individual Problem** page.
 - **Interactive-to-Paper Conversion**: Replaces text inputs, dropdown menus, and radio/checkbox inputs with clean write-in answer boxes and printable ballot symbols (`☐`).
 - **Pre-Print Controls**:
-  - **Blank answer boxes**: Hides previously saved answers for a clean practice sheet.
+  - **Show saved answers**: Answer boxes default to blank for clean practice; check to reveal your previously saved WeBWorK answers.
   - **Add scratchpad space**: Appends a dedicated lined/dashed work area below each problem.
-  - **1 problem per page**: Expands each problem and its scratchpad to fill a full A4 page (`break-after: page`).
+  - **1 problem per page**: Expands each problem and its scratchpad to fill a full A4 page (`break-after: page`), while letting extra-long (>1 page) problems flow cleanly across pages without clipping.
 - **Bilingual & MathJax Support**: Preserves right-to-left (RTL) Hebrew text alongside left-to-right (LTR) LaTeX equations, supporting both MathJax v2 and v3.
 
 ---
